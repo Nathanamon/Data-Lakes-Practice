@@ -30,7 +30,7 @@ def unpack_data(input_dir: str, output_file: str) -> None:
     output_path = Path(output_file)
 
     # TODO: implement the unpacking logic
-    pass
+    
 
 
 if __name__ == "__main__":
