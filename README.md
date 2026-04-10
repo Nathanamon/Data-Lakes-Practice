@@ -1,139 +1,123 @@
-# TP 1 – Data Lakes & Data Pipelines (Pfam)
+# Data Lakes & Data Integration 
 
-## 1. Objectif du TP
-
-Ce TP a pour but de vous faire manipuler un pipeline de données réaliste, depuis
-l’ingestion de données brutes jusqu’à leur préparation pour l’entraînement d’un
-modèle de machine learning.
-
-Vous travaillerez sur le dataset **Pfam**, un jeu de données massif et fortement
-déséquilibré, représentatif des problématiques rencontrées en production.
+This repository is designed to help students learn about data lakes and data integration pipelines using Python, Docker, LocalStack, and DVC. Follow the steps below to set up and run the pipeline.
 
 ---
 
-## 2. Environnement de travail
+## 1. Prerequisites
 
-Le projet utilise un **pyproject.toml** et le gestionnaire de paquets **UV**.
+### Install Docker
+Docker is required to run LocalStack, a tool simulating AWS services locally.
 
-### Installation de UV
-
+1. Install Docker:
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
+sudo apt update
+sudo apt install docker.io
 ```
 
-Redémarrez votre terminal puis vérifiez :
-
+2. Verify Docker installation:
 ```bash
-uv --version
+docker --version
 ```
 
-### Création de l’environnement
-
-À la racine du projet :
+3. Install AWS CLI
+AWS CLI is used to interact with LocalStack S3 buckets.
 
 ```bash
-uv sync
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
 ```
 
-Pour activer l’environnement :
+4. Verify that the installation worked
 
 ```bash
-source .venv/bin/activate
+aws --version
 ```
 
----
-
-## 3. Téléchargement des données
-
-Téléchargez le dataset Pfam depuis Kaggle :
-
-https://www.kaggle.com/datasets/googleai/pfam-seed-random-split
-
-Vous pouvez utiliser l’API Kaggle si vous le souhaitez.
-
-### Installation de la CLI Kaggle
+5. Configure AWS CLI for LocalStack
 
 ```bash
-pip install kaggle
+aws configure
 ```
 
-### Authentification
+Enter the following values:
+* AWS Access Key ID: root
+* AWS Secret Access Key: root
+* Default region name: us-east-1
+* Default output format: json
 
-Placez votre fichier `kaggle.json` dans :
+6. Create LocalStack S3 buckets:
 
 ```bash
-~/.kaggle/kaggle.json
+Copier le code
+aws --endpoint-url=http://localhost:4566 s3 mb s3://raw
+aws --endpoint-url=http://localhost:4566 s3 mb s3://staging
+aws --endpoint-url=http://localhost:4566 s3 mb s3://curated
 ```
 
-### Téléchargement
+7. Install DVC
+DVC is used for data version control and pipeline orchestration.
 
 ```bash
+pip install dvc
+```
+
+```bash
+dvc remote add -d localstack-s3 s3://
+dvc remote modify localstack-s3 endpointurl http://localhost:4566
+```
+
+## 2. Repository Setup
+Install Python Dependencies
+
+```bash
+pip install -r build/requirements.txt
+```
+
+Start LocalStack
+
+```bash
+bash scripts/start_localstack.sh
+```
+
+Download the Dataset
+
+```bash
+pip install kaggle 
 kaggle datasets download googleai/pfam-seed-random-split
 ```
 
-Décompressez ensuite l’archive dans :
+Move the dataset into a data/raw folder.
+
+## 3. Running the Pipeline
+
+Unpack the dataset into a single CSV file in the raw bucket:
 
 ```bash
-data/bronze/
+python build/unpack_to_raw.py --input_dir data/raw --bucket_name raw --output_file_name combined_raw.csv
 ```
 
----
-
-## 4. Ingestion des données (Bronze)
-
-Combinez les fichiers CSV avec le script `unpack_data.py` :
+Preprocess the data to clean, encode, split into train/dev/test, and compute class weights:
 
 ```bash
-python src/unpack_data.py \
-  --input_dir data/bronze/ \
-  --output_file data/bronze/combined_data.csv
+python src/preprocess_to_staging.py --bucket_raw raw --bucket_staging staging --input_file combined_raw.csv --output_prefix preprocessed
 ```
 
-Le fichier résultant doit contenir plus d’un million de lignes.
-
----
-
-## 5. Analyse exploratoire
-
-Un notebook d’analyse est disponible dans :
-
-```text
-notebooks/data_analysis.ipynb
-```
-
-Utilisez-le pour comprendre :
-- la distribution des classes
-- l’ampleur du déséquilibre
-- les contraintes sur le split train/val/test
-
----
-
-## 6. Prétraitement des données (Silver)
-
-Implémentez votre stratégie de prétraitement dans `src/preprocess.py`, puis exécutez :
+Prepare the data for model training by tokenizing sequences:
 
 ```bash
-python src/preprocess.py \
-  --data_file data/bronze/combined_data.csv \
-  --output_dir data/silver/
+python src/process_to_curated.py --bucket_staging staging --bucket_curated curated --input_file preprocessed_train.csv --output_file tokenized_train.csv
 ```
 
-Le script doit produire :
+## 4. Running the Entire Pipeline with DVC
+The pipeline stages are defined in dvc.yaml. Run the pipeline using:
 
-- `train.csv`
-- `val.csv`
-- `test.csv`
+```bash
+dvc repro
+```
 
-⚠️ **Attention** : un split stratifié naïf ne fonctionne pas sur ce dataset.
-Vous devez concevoir une stratégie adaptée aux classes rares.
-
----
-
-## 7. Remarques pédagogiques
-
-Ce TP met en évidence un problème fondamental du machine learning appliqué :
-les hypothèses des outils standards (données équilibrées, classes suffisantes)
-ne tiennent pas toujours en conditions réelles.
-
-Savoir adapter un pipeline à ces contraintes est une compétence clé en
-**Data Engineering** et **ML Engineering**.
+## 5. Notes
+Ensure LocalStack is running before executing any pipeline stage.
+This pipeline illustrates a basic ETL flow for a data lake, preparing data from raw to curated for AI model training.
+If you encounter any issues, ensure Docker, AWS CLI, and DVC are correctly configured.
