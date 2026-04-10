@@ -2,6 +2,9 @@ import argparse
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
+from collections import Counter
+from sklearn.preprocessing import LabelEncoder
 
 
 def preprocess_data(data_file: str, output_dir: str) -> None:
@@ -36,8 +39,40 @@ def preprocess_data(data_file: str, output_dir: str) -> None:
     data_path = Path(data_file)
     output_path = Path(output_dir)
 
-    # TODO: implement preprocessing logic
-    pass
+    # 1. Load the data with pandas
+    data = pd.read_csv("data/bronze/combined_data.csv")
+
+    # 2. Remove rows with missing values
+    data = data.dropna()
+
+    # 3. Encode the 'family_accession' column with LabelEncoder
+    le = LabelEncoder()
+    data["family_accession"] = le.fit_transform(data["family_accession"])
+
+    # 4. Design and implement a split strategy that handles class imbalance
+    """
+    La stratégie qui sera mise en place dépendra de la distribution des données avec priorité au test / val set.
+    - pour une classe avec 1 seule séquence -> train car impossible de diviser 
+    - pour une classe avec 2 séquence -> 1 train, 1 test
+    - pour une classe avec 3+ séquences -> stratified split 75/15/15
+    """
+
+    def stratify_split_pfam(
+        data: pd.DataFrame,
+        
+        train_size: float = 0.75,
+        val_size: float = 0.15,
+        test_size: float = 0.15,
+        random_state: int = 42,
+    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+
+        class1 = data[data['family_accession'] == 1]
+        class2 = data[data['family_accession'] == 2]
+        class3 = data[data['family_accession'] >= 3]
+
+        
+
+
 
 
 if __name__ == "__main__":
