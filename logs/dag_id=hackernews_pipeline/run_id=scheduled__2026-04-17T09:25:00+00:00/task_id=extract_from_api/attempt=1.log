@@ -1,0 +1,21 @@
+[2026-04-17T09:31:46.566+0000] {taskinstance.py:1157} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: hackernews_pipeline.extract_from_api scheduled__2026-04-17T09:25:00+00:00 [queued]>
+[2026-04-17T09:31:46.575+0000] {taskinstance.py:1157} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: hackernews_pipeline.extract_from_api scheduled__2026-04-17T09:25:00+00:00 [queued]>
+[2026-04-17T09:31:46.575+0000] {taskinstance.py:1359} INFO - Starting attempt 1 of 2
+[2026-04-17T09:31:46.591+0000] {taskinstance.py:1380} INFO - Executing <Task(BashOperator): extract_from_api> on 2026-04-17 09:25:00+00:00
+[2026-04-17T09:31:46.596+0000] {standard_task_runner.py:57} INFO - Started process 1147 to run task
+[2026-04-17T09:31:46.601+0000] {standard_task_runner.py:84} INFO - Running: ['***', 'tasks', 'run', 'hackernews_pipeline', 'extract_from_api', 'scheduled__2026-04-17T09:25:00+00:00', '--job-id', '25', '--raw', '--subdir', 'DAGS_FOLDER/hackernews.py', '--cfg-path', '/tmp/tmp9rmvsu3w']
+[2026-04-17T09:31:46.605+0000] {standard_task_runner.py:85} INFO - Job 25: Subtask extract_from_api
+[2026-04-17T09:31:46.624+0000] {logging_mixin.py:151} WARNING - /home/***/.local/lib/python3.8/site-packages/***/settings.py:195 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2026-04-17T09:31:46.679+0000] {task_command.py:415} INFO - Running <TaskInstance: hackernews_pipeline.extract_from_api scheduled__2026-04-17T09:25:00+00:00 [running]> on host ef78163c415e
+[2026-04-17T09:31:46.783+0000] {taskinstance.py:1660} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='hackernews_pipeline' AIRFLOW_CTX_TASK_ID='extract_from_api' AIRFLOW_CTX_EXECUTION_DATE='2026-04-17T09:25:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-04-17T09:25:00+00:00'
+[2026-04-17T09:31:46.785+0000] {subprocess.py:63} INFO - Tmp dir root location: /tmp
+[2026-04-17T09:31:46.786+0000] {subprocess.py:75} INFO - Running command: ['/bin/bash', '-c', 'python3 /opt/***/scripts/fetch_to_raw.py --limit 50']
+[2026-04-17T09:31:46.803+0000] {subprocess.py:86} INFO - Output:
+[2026-04-17T09:32:03.297+0000] {subprocess.py:93} INFO - Fetching 50 actualités...
+[2026-04-17T09:32:03.299+0000] {subprocess.py:93} INFO - 50 articles récupérés avec succès !
+[2026-04-17T09:32:03.299+0000] {subprocess.py:93} INFO - Bucket 'raw' vérifié/créé.
+[2026-04-17T09:32:03.301+0000] {subprocess.py:93} INFO - Les données ont été sauvegardées dans S3 (Bucket: raw, Fichier: hackernews_raw_data.json)
+[2026-04-17T09:32:03.382+0000] {subprocess.py:97} INFO - Command exited with return code 0
+[2026-04-17T09:32:03.417+0000] {taskinstance.py:1398} INFO - Marking task as SUCCESS. dag_id=hackernews_pipeline, task_id=extract_from_api, execution_date=20260417T092500, start_date=20260417T093146, end_date=20260417T093203
+[2026-04-17T09:32:03.466+0000] {local_task_job_runner.py:228} INFO - Task exited with return code 0
+[2026-04-17T09:32:03.492+0000] {taskinstance.py:2776} INFO - 1 downstream tasks scheduled from follow-on schedule check

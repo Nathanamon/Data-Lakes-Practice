@@ -10,6 +10,7 @@ services:
     environment:
       - SERVICES=s3
       - DOCKER_HOST=unix:///var/run/docker.sock
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
 
   mongodb:
     image: mongo:latest
