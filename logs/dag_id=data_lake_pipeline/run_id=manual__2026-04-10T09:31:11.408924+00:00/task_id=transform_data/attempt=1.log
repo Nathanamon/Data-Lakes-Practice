@@ -1,0 +1,15 @@
+[2026-04-10T09:31:14.684+0000] {taskinstance.py:1157} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: data_lake_pipeline.transform_data manual__2026-04-10T09:31:11.408924+00:00 [queued]>
+[2026-04-10T09:31:14.697+0000] {taskinstance.py:1157} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: data_lake_pipeline.transform_data manual__2026-04-10T09:31:11.408924+00:00 [queued]>
+[2026-04-10T09:31:14.697+0000] {taskinstance.py:1359} INFO - Starting attempt 1 of 2
+[2026-04-10T09:31:14.717+0000] {taskinstance.py:1380} INFO - Executing <Task(PythonOperator): transform_data> on 2026-04-10 09:31:11.408924+00:00
+[2026-04-10T09:31:14.722+0000] {standard_task_runner.py:57} INFO - Started process 245 to run task
+[2026-04-10T09:31:14.726+0000] {standard_task_runner.py:84} INFO - Running: ['***', 'tasks', 'run', 'data_lake_pipeline', 'transform_data', 'manual__2026-04-10T09:31:11.408924+00:00', '--job-id', '9', '--raw', '--subdir', 'DAGS_FOLDER/data_lake_pipeline.py', '--cfg-path', '/tmp/tmpffsn4soq']
+[2026-04-10T09:31:14.730+0000] {standard_task_runner.py:85} INFO - Job 9: Subtask transform_data
+[2026-04-10T09:31:14.751+0000] {logging_mixin.py:151} WARNING - /home/***/.local/lib/python3.8/site-packages/***/settings.py:195 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2026-04-10T09:31:14.787+0000] {task_command.py:415} INFO - Running <TaskInstance: data_lake_pipeline.transform_data manual__2026-04-10T09:31:11.408924+00:00 [running]> on host 246b031edf0b
+[2026-04-10T09:31:14.881+0000] {taskinstance.py:1660} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='data_lake_pipeline' AIRFLOW_CTX_TASK_ID='transform_data' AIRFLOW_CTX_EXECUTION_DATE='2026-04-10T09:31:11.408924+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-04-10T09:31:11.408924+00:00'
+[2026-04-10T09:31:14.882+0000] {logging_mixin.py:151} INFO - Étape 2 : Nettoyage et envoi vers MySQL (Staging)
+[2026-04-10T09:31:14.882+0000] {python.py:194} INFO - Done. Returned value was: None
+[2026-04-10T09:31:14.891+0000] {taskinstance.py:1398} INFO - Marking task as SUCCESS. dag_id=data_lake_pipeline, task_id=transform_data, execution_date=20260410T093111, start_date=20260410T093114, end_date=20260410T093114
+[2026-04-10T09:31:14.910+0000] {local_task_job_runner.py:228} INFO - Task exited with return code 0
+[2026-04-10T09:31:14.933+0000] {taskinstance.py:2776} INFO - 1 downstream tasks scheduled from follow-on schedule check
